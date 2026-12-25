@@ -1,0 +1,7 @@
+{
+  "name": "carbontrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private carbon footprint tracking dashboard",
+  "scripts": { "start": "node server.js" }
+}
