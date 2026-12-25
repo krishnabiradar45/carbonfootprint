@@ -22,6 +22,14 @@ The project includes a Dockerfile with the SQLite command-line binary installed.
 3. Set `DATABASE_PATH=/data/carbontrack.sqlite`.
 4. Generate a public domain and verify `/healthz`.
 
+## Render deployment
+
+1. Open Render and choose **New > Blueprint**.
+2. Connect the GitHub repository `krishnabiradar45/carbonfootprint`.
+3. Render will use `render.yaml` to create the web service.
+4. Use the free plan for testing. For account and emission data to survive restarts, upgrade to a paid plan and mount a persistent disk at `/data`.
+5. Verify the generated URL and `/healthz` endpoint.
+
 ## Appliance electricity estimates
 
 The component calculator stores the appliance name, rated watts, hours used per day, number of days, device count, calculated kWh, and the factor used with every entry. It calculates:

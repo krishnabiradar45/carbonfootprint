@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: carbontrack
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_PATH
+        value: /data/carbontrack.sqlite

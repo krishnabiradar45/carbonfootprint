@@ -9,6 +9,7 @@ const scryptAsync = (...args) => new Promise((resolve, reject) => scrypt(...args
 const PORT = Number(process.env.PORT || 3000);
 const DB = process.env.DATABASE_PATH || path.join(__dirname, 'carbontrack.sqlite');
 const SQLITE = process.env.SQLITE_BIN || 'sqlite3';
+fs.mkdirSync(path.dirname(DB), { recursive: true });
 const TTL = 7 * 24 * 60 * 60 * 1000;
 const publicDir = path.join(__dirname, 'public');
 const GRID_FACTOR = 0.675;
