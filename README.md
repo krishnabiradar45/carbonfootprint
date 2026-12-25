@@ -15,6 +15,13 @@ The SQLite database (`carbontrack.sqlite`) is created beside `server.js`. Passwo
 
 The project includes a Dockerfile with the SQLite command-line binary installed. For a host with persistent volumes, mount a volume at `/data` and set `DATABASE_PATH=/data/carbontrack.sqlite`. Set the service health-check path to `/healthz`. Keep the volume attached to the same service across deployments so account and emission data remains available.
 
+## Railway deployment
+
+1. Create a Railway project from the GitHub repository.
+2. Add a persistent volume mounted at `/data`.
+3. Set `DATABASE_PATH=/data/carbontrack.sqlite`.
+4. Generate a public domain and verify `/healthz`.
+
 ## Appliance electricity estimates
 
 The component calculator stores the appliance name, rated watts, hours used per day, number of days, device count, calculated kWh, and the factor used with every entry. It calculates:

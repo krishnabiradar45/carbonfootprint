@@ -8,8 +8,7 @@ const scryptAsync = (...args) => new Promise((resolve, reject) => scrypt(...args
 
 const PORT = Number(process.env.PORT || 3000);
 const DB = process.env.DATABASE_PATH || path.join(__dirname, 'carbontrack.sqlite');
-const localSqlite = 'C:\\Users\\HP\\OneDrive\\Desktop\\sqllite\\sqlite3.exe';
-const SQLITE = process.env.SQLITE_BIN || (process.platform === 'win32' && fs.existsSync(localSqlite) ? localSqlite : 'sqlite3');
+const SQLITE = process.env.SQLITE_BIN || 'sqlite3';
 const TTL = 7 * 24 * 60 * 60 * 1000;
 const publicDir = path.join(__dirname, 'public');
 const GRID_FACTOR = 0.675;
