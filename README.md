@@ -11,6 +11,10 @@ CarbonTrack is a small, self-contained carbon footprint dashboard built with Nod
 
 The SQLite database (`carbontrack.sqlite`) is created beside `server.js`. Passwords are stored as salted scrypt hashes. Sessions are stored as hashes in SQLite and use an HttpOnly cookie with a seven-day expiry, so users remain signed in through a server restart. Password recovery requires an email delivery service, which is not configured here, so the page explains that limitation.
 
+## Container deployment
+
+The project includes a Dockerfile with the SQLite command-line binary installed. For a host with persistent volumes, mount a volume at `/data` and set `DATABASE_PATH=/data/carbontrack.sqlite`. Set the service health-check path to `/healthz`. Keep the volume attached to the same service across deployments so account and emission data remains available.
+
 ## Appliance electricity estimates
 
 The component calculator stores the appliance name, rated watts, hours used per day, number of days, device count, calculated kWh, and the factor used with every entry. It calculates:

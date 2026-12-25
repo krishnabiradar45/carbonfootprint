@@ -1,0 +1,8 @@
+.git
+.gitignore
+node_modules
+.env
+carbontrack.sqlite
+carbontrack.sqlite-shm
+carbontrack.sqlite-wal
+npm-debug.log*

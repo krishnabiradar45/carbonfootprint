@@ -7,7 +7,7 @@ const { randomBytes, scrypt, timingSafeEqual, createHash } = require('node:crypt
 const scryptAsync = (...args) => new Promise((resolve, reject) => scrypt(...args, (err, key) => err ? reject(err) : resolve(key)));
 
 const PORT = Number(process.env.PORT || 3000);
-const DB = path.join(__dirname, 'carbontrack.sqlite');
+const DB = process.env.DATABASE_PATH || path.join(__dirname, 'carbontrack.sqlite');
 const localSqlite = 'C:\\Users\\HP\\OneDrive\\Desktop\\sqllite\\sqlite3.exe';
 const SQLITE = process.env.SQLITE_BIN || (process.platform === 'win32' && fs.existsSync(localSqlite) ? localSqlite : 'sqlite3');
 const TTL = 7 * 24 * 60 * 60 * 1000;
@@ -177,6 +177,10 @@ async function api(req, res, pathname) {
 }
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, `http://${req.headers.host || 'localhost'}`).pathname;
+  if (req.method === 'GET' && pathname === '/healthz') {
+    try { await sql('SELECT 1 AS ok;'); return json(res, 200, { status: 'ok' }); }
+    catch { return json(res, 503, { status: 'unavailable' }); }
+  }
   if (pathname.startsWith('/api/')) return api(req, res, pathname);
   const requested = pathname === '/' ? 'index.html' : pathname.slice(1); const target = path.resolve(publicDir, requested);
   if (!target.startsWith(publicDir + path.sep) && target !== path.join(publicDir, 'index.html')) { res.writeHead(403); return res.end(); }
