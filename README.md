@@ -39,3 +39,7 @@ The component calculator stores the appliance name, rated watts, hours used per 
 `kg CO₂ = kWh × grid factor (kg CO₂/kWh)`
 
 The latest India grid factor included here is **0.675 kg CO₂/kWh** for FY 2025–26. It is recorded in SQLite with its period, source name, and source link from the Central Electricity Authority (CEA) CO₂ Baseline Database Version 22.0. Appliance wattages in the picker are typical estimates because no universal official appliance wattage database exists; edit the watts field to match the rating label on the actual device. For devices with cycling loads, such as refrigerators and air conditioners, use measured average power or energy-meter data for the closest estimate.
+
+## Personalized recommendations
+
+The recommendations page ranks suggestions from the signed-in user's own history. Component suggestions use the most recent watts, hours, days, quantity, and saved grid factor; the result is an illustrative usage scenario. Non-electric entries use a clearly labelled 10% planning scenario. The recommendation engine runs locally in the backend and does not send footprint records to an external AI service.

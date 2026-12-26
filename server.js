@@ -144,6 +144,55 @@ async function api(req, res, pathname) {
       const factors = await sql("SELECT kg_co2_per_kwh,period,source_name,source_url FROM electricity_factors WHERE factor_key='india-2025-26' LIMIT 1;");
       return json(res, 200, { components, electricityFactor: factors[0] });
     }
+    if (req.method === 'GET' && pathname === '/api/recommendations') {
+      const rows = await sql(`SELECT category,amount,recorded_at,component_name,watts,hours_per_day,days_used,quantity,energy_kwh,factor_kg_per_kwh FROM emissions WHERE user_id=${user.id} ORDER BY recorded_at DESC,id DESC;`);
+      if (!rows.length) return json(res, 200, { recommendations: [], message: 'Add a few footprint entries to receive suggestions based on your activity.' });
+      const groups = new Map();
+      for (const row of rows) {
+        const key = row.component_name ? `component:${row.component_name}` : `category:${row.category}`;
+        if (!groups.has(key)) groups.set(key, { name: row.component_name || row.category, category: row.category, component: Boolean(row.component_name), total: 0, latest: row });
+        groups.get(key).total += Number(row.amount) || 0;
+      }
+      const actions = {
+        'ceiling fan': 'Turn it off in empty rooms, or use a timer so it runs only while needed.',
+        'led bulb': 'Switch lights off when leaving a room and use daylight when practical.',
+        'television': 'Enable auto-off and switch the TV off fully when nobody is watching.',
+        'laptop': 'Use sleep mode during breaks and power saving when the laptop is unplugged.',
+        'desktop computer': 'Enable automatic sleep and shut down when it will be idle for a while.',
+        'air conditioner': 'Raise the cooling set point slightly, close doors, and use a fan to circulate cool air.',
+        'refrigerator': 'Check the door seal, keep the coils clean, and let hot food cool before storing it.',
+        'washing machine': 'Batch laundry into full loads and use an eco cycle when suitable.',
+        'water heater / geyser': 'Use a timer and lower the set temperature to the lowest comfortable setting.',
+        'microwave oven': 'Use the microwave for small portions and switch it off after use.',
+        'electric cooker': 'Cook with a lid and match the appliance size to the portion.',
+        'wi-fi router': 'Check whether a lower-power setting is available; keep it on if devices rely on it.'
+      };
+      const categoryActions = {
+        Transport: 'Combine errands and try replacing one short car trip with walking, cycling, or public transit.',
+        Food: 'Plan meals to reduce food waste and try a plant-forward meal in place of a higher-impact meal.',
+        Shopping: 'Repair, borrow, or buy second-hand before replacing an item; combine deliveries where possible.',
+        Other: 'Review the activity in your latest entry and look for a lower-emission alternative.'
+      };
+      const recommendations = [...groups.values()].map(group => {
+        const last = group.latest; let saving = 0, details;
+        if (group.component && Number(last.amount) > 0) {
+          if (last.component_name.toLowerCase() === 'refrigerator') {
+            saving = Number(last.amount) * 0.1;
+            details = `As a scenario, a 10% lower-energy period would save about ${saving.toFixed(3)} kg CO₂e. This is a target, not a guaranteed appliance efficiency improvement.`;
+          } else {
+            const hoursCut = Number(last.hours_per_day) * 0.15;
+            const kwhSaved = (Number(last.watts) / 1000) * hoursCut * Number(last.days_used) * Number(last.quantity);
+            saving = kwhSaved * Number(last.factor_kg_per_kwh);
+            details = `For a similar ${last.days_used}-day period, reducing daily use by ${hoursCut.toFixed(1)} hours could save ${kwhSaved.toFixed(2)} kWh, or about ${saving.toFixed(3)} kg CO₂e, at the recorded power rating.`;
+          }
+        } else {
+          saving = Number(last.amount) * 0.1;
+          details = `A 10% reduction against your latest recorded ${group.category.toLowerCase()} entry would be about ${saving.toFixed(3)} kg CO₂e. Treat this as a planning scenario.`;
+        }
+        return { title: group.component ? `Reduce ${group.name} emissions` : `Reduce ${group.category.toLowerCase()} emissions`, action: actions[group.name.toLowerCase()] || categoryActions[group.category] || categoryActions.Other, details, latestKg: Number(last.amount), totalKg: group.total, potentialSavingKg: saving, basedOn: last.recorded_at };
+      }).sort((a, b) => b.totalKg - a.totalKg).slice(0, 6);
+      return json(res, 200, { recommendations, message: 'Ranked by your recorded emissions. Savings are illustrative scenarios based on your own entries.' });
+    }
     if (req.method === 'GET' && pathname === '/api/emissions') return json(res, 200, { emissions: await sql(`SELECT id,category,amount,note,recorded_at,component_name,watts,hours_per_day,days_used,quantity,energy_kwh,factor_kg_per_kwh,factor_source FROM emissions WHERE user_id=${user.id} ORDER BY recorded_at DESC,id DESC;`) });
     if (req.method === 'POST' && pathname === '/api/emissions') {
       const input = await body(req); const date = input.recorded_at && /^\d{4}-\d{2}-\d{2}$/.test(input.recorded_at) ? input.recorded_at : new Date().toISOString().slice(0, 10);
